@@ -1,4 +1,4 @@
-
+import os
 import streamlit as st
 from streamlit_option_menu import option_menu
 import pandas as pd
@@ -15,7 +15,7 @@ import setting
 # Read Excel File
 # -------------------------
 
-sales = pd.read_excel("sales.xlsx")
+sales = pd.read_excel(os.path.join(os.path.dirname(__file__), "sales.xlsx"))
 
 # Remove extra spaces from column names
 sales.columns = sales.columns.str.strip()
