@@ -1,12 +1,21 @@
 
+import os
 import streamlit as st
 import pandas as pd
+
+
+# Get the folder where this Python file is located
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Excel file paths
+SALES_FILE = os.path.join(BASE_DIR, "sales.xlsx")
+INVENTORY_FILE = os.path.join(BASE_DIR, "inventory.xlsx")
 
 
 def ap():
 
     # Read sales data
-    sales = pd.read_excel("sales.xlsx")
+    sales = pd.read_excel(SALES_FILE)
 
     # Clean column names
     sales.columns = sales.columns.str.strip().str.replace(
@@ -21,15 +30,30 @@ def ap():
 
     category = st.selectbox(
         "Category",
-        ["Display", "Battery", "Back Glass", "Normal",
-         "Speaker", "Charging Port"]
+        [
+            "Display",
+            "Battery",
+            "Back Glass",
+            "Normal",
+            "Speaker",
+            "Charging Port"
+        ]
     )
 
-    quantity = st.number_input("Quantity Sold", min_value=1)
+    quantity = st.number_input(
+        "Quantity Sold",
+        min_value=1
+    )
 
-    sale_price = st.number_input("Unit Sale Price", min_value=0)
+    sale_price = st.number_input(
+        "Unit Sale Price",
+        min_value=0
+    )
 
-    cost_price = st.number_input("Unit Cost Price", min_value=0)
+    cost_price = st.number_input(
+        "Unit Cost Price",
+        min_value=0
+    )
 
     payment = st.selectbox(
         "Payment Method",
@@ -39,9 +63,11 @@ def ap():
     if st.button("Save Sale"):
 
         if not product.strip():
+
             st.warning("Please enter Product Name.")
 
         else:
+
             # Calculate revenue and profit
             revenue = quantity * sale_price
             profit = (sale_price - cost_price) * quantity
@@ -66,12 +92,15 @@ def ap():
             )
 
             # Save updated sales file
-            sales.to_excel("sales.xlsx", index=False)
+            sales.to_excel(
+                SALES_FILE,
+                index=False
+            )
 
             st.success("Sale Saved Successfully!")
 
             # Update inventory
-            inventory = pd.read_excel("inventory.xlsx")
+            inventory = pd.read_excel(INVENTORY_FILE)
 
             if product in inventory["Main Model"].values:
 
@@ -80,11 +109,19 @@ def ap():
                     "Stock"
                 ] -= quantity
 
-                inventory.to_excel("inventory.xlsx", index=False)
+                inventory.to_excel(
+                    INVENTORY_FILE,
+                    index=False
+                )
 
                 st.success("Inventory Updated Successfully!")
 
             else:
+
                 st.warning(
                     "Sale saved, but product was not found in inventory."
                 )
+
+
+if __name__ == "__main__":
+    ap()
