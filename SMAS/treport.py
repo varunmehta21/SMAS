@@ -1,6 +1,18 @@
+
+import os
 import streamlit as st
 import pandas as pd
-import os
+
+
+# -------------------------
+# File Paths
+# -------------------------
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+SALES_FILE = os.path.join(BASE_DIR, "sales.xlsx")
+REPORT_FILE = os.path.join(BASE_DIR, "Daily_Report.xlsx")
+
 
 def re():
 
@@ -10,10 +22,17 @@ def re():
     # -------------------------
     # Read Excel
     # -------------------------
-    sales = pd.read_excel("sales.xlsx")
+
+    sales = pd.read_excel(SALES_FILE)
 
     sales.columns = sales.columns.str.strip()
-    sales["DATE"] = pd.to_datetime(sales["DATE"])
+
+    sales["DATE"] = pd.to_datetime(
+        sales["DATE"], errors="coerce"
+    )
+
+    # Remove rows with invalid dates
+    sales = sales.dropna(subset=["DATE"])
 
     # -------------------------
     # REPORT PAGE
@@ -21,18 +40,27 @@ def re():
 
     st.title("📄 Sales Reports")
 
+    if sales.empty:
+        st.warning("No sales records available.")
+        return
+
     # Select Date
     selected_date = st.date_input(
         "Select Report Date",
-        sales["DATE"].max()
+        sales["DATE"].max().date()
     )
 
     # Filter Data
-    report = sales[sales["DATE"].dt.date == selected_date]
+    report = sales[
+        sales["DATE"].dt.date == selected_date
+    ]
 
     st.divider()
 
-    # Summary Cards
+    # -------------------------
+    # SUMMARY CARDS
+    # -------------------------
+
     revenue = report["REVENUE"].sum()
     profit = report["GROSS PROFIT"].sum()
     total_sales = len(report)
@@ -40,26 +68,38 @@ def re():
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.metric("💰 Revenue", f"₹{revenue}")
+        st.metric("💰 Revenue", f"₹{revenue:,.0f}")
 
     with col2:
-        st.metric("📈 Profit", f"₹{profit}")
+        st.metric("📈 Profit", f"₹{profit:,.0f}")
 
     with col3:
         st.metric("🛒 Sales", total_sales)
 
     st.divider()
 
-    # Sales Table
+    # -------------------------
+    # SALES TABLE
+    # -------------------------
+
     st.subheader("📋 Sales Records")
 
-    st.dataframe(report, use_container_width=True)
+    if not report.empty:
+        st.dataframe(
+            report,
+            use_container_width=True
+        )
+    else:
+        st.info("No sales found for the selected date.")
 
-    # Export Button
+    # -------------------------
+    # EXPORT BUTTON
+    # -------------------------
+
     if st.button("📥 Export Report to Excel"):
 
         report.to_excel(
-            "Daily_Report.xlsx",
+            REPORT_FILE,
             index=False
         )
 
